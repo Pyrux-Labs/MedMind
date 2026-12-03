@@ -44,7 +44,7 @@ app/
   api/contact/route.ts    → POST endpoint con honeypot, validacion, Nodemailer
 
 components/
-  common/                 → NavBar, Footer, MainButton, Title, LanguageDropdown, MobileMenu, SocialButton, Toast, ArticleLocaleContext
+  common/                 → NavBar, Footer, MainButton, Title, LanguageDropdown, MobileMenu, SocialButton, Toast, ArticleLocaleContext, MarkdownContent
   Landing/                → Top (hero), Content (imagen+texto), Service, Values, Contact (CTA)
   AboutUs/                → Top, CardsContainer (flip cards), Card, Content (fundadoras), Founder
   ContactUs/              → Form (con paises i18n), Footer (info contacto)
@@ -52,7 +52,7 @@ components/
 
 hooks/useScrollReveal.ts  → IntersectionObserver, threshold 0.15, trigger once
 i18n/                     → routing, navigation, request, locales/{en,es}.json
-lib/                      → strapi.ts (URLs), api/articles.ts (fetch paginado)
+lib/                      → strapi.ts (URLs), api/articles.ts (fetch paginado), markdown.ts (stripMarkdown)
 proxy.ts                  → Middleware de next-intl
 ```
 
