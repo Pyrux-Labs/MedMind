@@ -1,71 +1,61 @@
 import type { Metadata } from "next";
-import { fetchArticles } from "@/lib/api/articles";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import Card from "@/components/News/Card";
 import Pagination from "@/components/News/Pagination";
 import Title from "@/components/common/Title";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { fetchArticles } from "@/lib/news";
+import { pageMetadata } from "@/lib/site";
 
-const BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar";
-const PAGE_SIZE = 6;
-
-type Params = Promise<{ locale: string }>;
-type SearchParams = Promise<{ page?: string }>;
+interface Props {
+    params: Promise<{ locale: string }>;
+    searchParams: Promise<{ page?: string | string[] }>;
+}
 
 export async function generateMetadata({
     params,
-}: {
-    params: Params;
-}): Promise<Metadata> {
+    searchParams,
+}: Props): Promise<Metadata> {
     const { locale } = await params;
+    const { page } = await fetchArticles(
+        locale,
+        Number((await searchParams).page),
+    );
     const t = await getTranslations({ locale, namespace: "meta.news" });
-    const otherLocale = locale === "es" ? "en" : "es";
-    return {
+    return pageMetadata({
+        locale,
+        path: page > 1 ? `/news?page=${page}` : "/news",
         title: t("title"),
         description: t("description"),
-        alternates: {
-            canonical: `${BASE_URL}/${locale}/news`,
-            languages: { [otherLocale]: `${BASE_URL}/${otherLocale}/news` },
-        },
-        openGraph: {
-            title: t("title"),
-            description: t("description"),
-            url: `${BASE_URL}/${locale}/news`,
-        },
-    };
+    });
 }
 
-export default async function NewsPage({
-    params,
-    searchParams,
-}: {
-    params: Params;
-    searchParams: SearchParams;
-}) {
+export default async function NewsPage({ params, searchParams }: Props) {
     const { locale } = await params;
-    const { page: pageParam } = await searchParams;
     setRequestLocale(locale);
 
-    const page = Number(pageParam) > 0 ? Number(pageParam) : 1;
-    const { data: articles, meta } = await fetchArticles(
+    const { articles, page, pageCount } = await fetchArticles(
         locale,
-        page,
-        PAGE_SIZE,
+        Number((await searchParams).page),
     );
     const t = await getTranslations("news");
 
     return (
         <div>
             <Title text={t("title")} align="left" noMargin={false} />
-            <div className="grid grid-cols-2 lg:grid-cols-3 justify-items-center gap-4 sm:gap-6 lg:gap-10">
-                {articles.map((article) => (
-                    <Card key={article.id} article={article} locale={locale} />
-                ))}
-            </div>
-            <Pagination
-                page={meta.pagination.page}
-                pageCount={meta.pagination.pageCount}
-            />
+            {articles.length > 0 ? (
+                <div className="grid grid-cols-2 lg:grid-cols-3 justify-items-center gap-4 sm:gap-6 lg:gap-10">
+                    {articles.map((article) => (
+                        <Card
+                            key={article.slug}
+                            article={article}
+                            locale={locale}
+                        />
+                    ))}
+                </div>
+            ) : (
+                <p className="text">{t("empty")}</p>
+            )}
+            <Pagination page={page} pageCount={pageCount} />
         </div>
     );
 }

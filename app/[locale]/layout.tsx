@@ -7,9 +7,8 @@ import { routing } from "@/i18n/routing";
 import NavBar from "@/components/common/NavBar";
 import Footer from "@/components/common/Footer";
 import { ArticleLocaleProvider } from "@/components/common/ArticleLocaleContext";
-
-const BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar";
+import JsonLd from "@/components/common/JsonLd";
+import { BASE_URL } from "@/lib/site";
 
 type Params = Promise<{ locale: string }>;
 
@@ -24,7 +23,6 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "meta.home" });
-    const otherLocale = locale === "es" ? "en" : "es";
 
     return {
         metadataBase: new URL(BASE_URL),
@@ -59,36 +57,6 @@ export async function generateMetadata({
             ],
             apple: "/icons/apple-touch-icon.png",
         },
-        openGraph: {
-            title: t("title"),
-            description: t("description"),
-            url: `${BASE_URL}/${locale}`,
-            siteName: "MedMind",
-            locale: locale === "es" ? "es_AR" : "en_US",
-            type: "website",
-            images: [
-                {
-                    url: "/og-image.png",
-                    width: 1200,
-                    height: 630,
-                    alt: "MedMind — Linguistic Solutions",
-                },
-            ],
-        },
-        twitter: {
-            card: "summary_large_image",
-            title: t("title"),
-            description: t("description"),
-            images: ["/og-image.png"],
-        },
-        alternates: {
-            canonical: `${BASE_URL}/${locale}`,
-            languages: {
-                es: `${BASE_URL}/es`,
-                en: `${BASE_URL}/en`,
-                [otherLocale]: `${BASE_URL}/${otherLocale}`,
-            },
-        },
         robots: { index: true, follow: true },
         verification: {
             google: "95e86ccd26aea28b",
@@ -109,12 +77,12 @@ function OrganizationJsonLd({ locale }: { locale: string }) {
                 : "Specialized linguistic solutions in health and education between English and Spanish.",
         contactPoint: {
             "@type": "ContactPoint",
-            email: "info@medmind.com.ar",
+            email: "info@medmindls.com",
             contactType: "customer service",
             availableLanguage: ["English", "Spanish"],
         },
         sameAs: [
-            "https://www.linkedin.com/in/medmind-linguistic-solutions",
+            "https://www.linkedin.com/company/medmind-linguistic-solutions",
             "https://www.instagram.com/medmindls",
         ],
         address: {
@@ -122,12 +90,7 @@ function OrganizationJsonLd({ locale }: { locale: string }) {
             addressCountry: "AR",
         },
     };
-    return (
-        <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-    );
+    return <JsonLd data={jsonLd} />;
 }
 
 export default async function LocaleLayout({

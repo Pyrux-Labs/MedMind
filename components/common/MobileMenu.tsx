@@ -99,7 +99,7 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
 					<LanguageDropdown />
 					<div className="flex items-center gap-4">
 						<a
-							href="https://www.linkedin.com/in/medmind-linguistic-solutions"
+							href="https://www.linkedin.com/company/medmind-linguistic-solutions"
 							target="_blank"
 							rel="noopener noreferrer"
 							aria-label="Visit MedMind on LinkedIn"
@@ -117,7 +117,7 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
 							<Image src="/social/instagram.svg" alt="" width={22} height={22} />
 						</a>
 					</div>
-					<p className="label opacity-40 text-xs tracking-wide">info@medmind.com.ar</p>
+					<p className="label opacity-40 text-xs tracking-wide">info@medmindls.com</p>
 				</div>
 			</div>
 		</>

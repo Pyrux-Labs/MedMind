@@ -1,121 +1,79 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { fetchArticleBySlug } from "@/lib/api/articles";
-import { getStrapiMediaURL } from "@/lib/strapi";
-import Top from "@/components/News/Top";
 import Content from "@/components/News/Content";
 import Footer from "@/components/News/Footer";
+import Top from "@/components/News/Top";
+import { SyncArticlePaths } from "@/components/common/ArticleLocaleContext";
 import FullBleed from "@/components/common/FullBleed";
-import { SyncArticleLocaleMap } from "@/components/common/ArticleLocaleContext";
+import JsonLd from "@/components/common/JsonLd";
+import { excerpt } from "@/lib/markdown";
+import { articlePaths, fetchArticleBySlug, fetchNewsIndex } from "@/lib/news";
+import { BASE_URL, pageMetadata } from "@/lib/site";
 
-const BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar";
-type Params = Promise<{ locale: string; slug: string }>;
-
-export async function generateMetadata({
-	params,
-}: {
-	params: Params;
-}): Promise<Metadata> {
-	const { locale, slug } = await params;
-	const article = await fetchArticleBySlug(slug, locale);
-	if (!article) return {};
-	const otherLocale = locale === "es" ? "en" : "es";
-	const coverUrl = getStrapiMediaURL(article.cover?.url);
-	return {
-		title: article.title,
-		description: article.content.slice(0, 155).replace(/\n/g, " "),
-		alternates: {
-			canonical: `${BASE_URL}/${locale}/news/${slug}`,
-			languages: {
-				[otherLocale]: `${BASE_URL}/${otherLocale}/news/${slug}`,
-			},
-		},
-		openGraph: {
-			title: article.title,
-			description: article.content.slice(0, 155).replace(/\n/g, " "),
-			url: `${BASE_URL}/${locale}/news/${slug}`,
-			type: "article",
-			publishedTime: article.publishedAt,
-			...(coverUrl ? { images: [{ url: coverUrl }] } : {}),
-		},
-		twitter: {
-			card: "summary_large_image",
-			title: article.title,
-			description: article.content.slice(0, 155).replace(/\n/g, " "),
-			...(coverUrl ? { images: [coverUrl] } : {}),
-		},
-	};
+interface Props {
+    params: Promise<{ locale: string; slug: string }>;
 }
 
-function ArticleJsonLd({
-	article,
-	locale,
-	slug,
+/** The published notes are built with the site; one published later, on its first visit. */
+export async function generateStaticParams({
+    params,
 }: {
-	article: {
-		title: string;
-		content: string;
-		publishedAt: string;
-		author?: { fullname: string };
-		cover?: { url: string };
-	};
-	locale: string;
-	slug: string;
+    params: { locale: string };
 }) {
-	const coverUrl = getStrapiMediaURL(article.cover?.url);
-	const jsonLd = {
-		"@context": "https://schema.org",
-		"@type": "Article",
-		headline: article.title,
-		datePublished: article.publishedAt,
-		...(article.author
-			? { author: { "@type": "Person", name: article.author.fullname } }
-			: {}),
-		...(coverUrl ? { image: coverUrl } : {}),
-		url: `${BASE_URL}/${locale}/news/${slug}`,
-		publisher: { "@type": "Organization", name: "MedMind", url: BASE_URL },
-	};
-	return (
-		<script
-			type="application/ld+json"
-			dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-		/>
-	);
+    const index = await fetchNewsIndex(params.locale).catch(() => []);
+    return index.map(({ slug }) => ({ slug }));
 }
 
-export default async function ArticlePage({ params }: { params: Params }) {
-	const { locale, slug } = await params;
-	setRequestLocale(locale);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale, slug } = await params;
+    const article = await fetchArticleBySlug(slug, locale);
+    if (!article) return {};
+    return pageMetadata({
+        locale,
+        path: articlePaths(locale, slug, article.otherSlug),
+        title: article.title,
+        description: excerpt(article.content),
+        article,
+    });
+}
 
-	const article = await fetchArticleBySlug(slug, locale);
+export default async function ArticlePage({ params }: Props) {
+    const { locale, slug } = await params;
+    setRequestLocale(locale);
 
-	if (!article) {
-		notFound();
-	}
+    const article = await fetchArticleBySlug(slug, locale);
+    if (!article) notFound();
 
-	// Build slug mapping for language switching
-	const slugMap: Record<string, string> = {
-		[locale]: slug, // Current locale and slug
-	};
-
-	// Add localized slugs from API
-	if (article.localizations) {
-		article.localizations.forEach((loc) => {
-			slugMap[loc.locale] = loc.slug;
-		});
-	}
-
-	return (
-		<div>
-			<SyncArticleLocaleMap slugMap={slugMap} />
-			<ArticleJsonLd article={article} locale={locale} slug={slug} />
-			<FullBleed>
-				<Top article={article} locale={locale} />
-			</FullBleed>
-			<Content article={article} />
-			<Footer article={article} />
-		</div>
-	);
+    return (
+        <article>
+            <SyncArticlePaths
+                paths={articlePaths(locale, slug, article.otherSlug)}
+            />
+            <JsonLd
+                data={{
+                    "@context": "https://schema.org",
+                    "@type": "Article",
+                    headline: article.title,
+                    datePublished: article.publishedAt,
+                    inLanguage: locale,
+                    ...(article.author && {
+                        author: { "@type": "Person", name: article.author.name },
+                    }),
+                    ...(article.cover && { image: article.cover.url }),
+                    url: `${BASE_URL}/${locale}/news/${slug}`,
+                    publisher: {
+                        "@type": "Organization",
+                        name: "MedMind",
+                        url: BASE_URL,
+                    },
+                }}
+            />
+            <FullBleed>
+                <Top article={article} locale={locale} />
+            </FullBleed>
+            <Content content={article.content} />
+            {article.author && <Footer author={article.author} />}
+        </article>
+    );
 }

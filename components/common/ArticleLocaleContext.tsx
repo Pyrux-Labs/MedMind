@@ -1,44 +1,39 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
-// Mapea código de locale → slug del artículo actual en ese idioma
-type LocaleSlugMap = Record<string, string>;
+/** Path of the open note in each language; null where it isn't published. Empty outside a note. */
+type ArticlePaths = Record<string, string | null>;
 
-interface ContextValue {
-	slugMap: LocaleSlugMap;
-	setSlugMap: (map: LocaleSlugMap) => void;
-}
+const ArticlePathsContext = createContext<{
+	paths: ArticlePaths;
+	setPaths: (paths: ArticlePaths) => void;
+}>({ paths: {}, setPaths: () => {} });
 
-const ArticleLocaleContext = createContext<ContextValue>({
-	slugMap: {},
-	setSlugMap: () => {},
-});
-
-// Va en el layout, envuelve NavBar + children para que el dropdown pueda leer el mapa
+/** Goes in the layout, around the nav bar and the page: the language switcher reads what the note's page writes. */
 export function ArticleLocaleProvider({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
-	const [slugMap, setSlugMap] = useState<LocaleSlugMap>({});
+	const [paths, setPaths] = useState<ArticlePaths>({});
 	return (
-		<ArticleLocaleContext.Provider value={{ slugMap, setSlugMap }}>
+		<ArticlePathsContext.Provider value={{ paths, setPaths }}>
 			{children}
-		</ArticleLocaleContext.Provider>
+		</ArticlePathsContext.Provider>
 	);
 }
 
-// Va en el page del artículo — sincroniza el mapa al contexto y lo limpia al salir
-export function SyncArticleLocaleMap({ slugMap }: { slugMap: LocaleSlugMap }) {
-	const { setSlugMap } = useContext(ArticleLocaleContext);
+/** Goes in the note's page; clears itself on leaving. */
+export function SyncArticlePaths({ paths }: { paths: ArticlePaths }) {
+	const { setPaths } = useContext(ArticlePathsContext);
 	useEffect(() => {
-		setSlugMap(slugMap);
-		return () => setSlugMap({});
-	}, [JSON.stringify(slugMap)]); // eslint-disable-line react-hooks/exhaustive-deps
+		setPaths(paths);
+		return () => setPaths({});
+	}, [paths, setPaths]);
 	return null;
 }
 
-export function useArticleLocaleMap(): LocaleSlugMap {
-	return useContext(ArticleLocaleContext).slugMap;
+export function useArticlePaths(): ArticlePaths {
+	return useContext(ArticlePathsContext).paths;
 }
