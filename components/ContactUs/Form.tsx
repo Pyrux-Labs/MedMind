@@ -2,7 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { FIELD_MAX, FILE_TYPES, fileProblem } from "@/lib/contact";
+import {
+    cleanMessage,
+    EMAIL_PATTERN,
+    FIELD_MAX,
+    FILE_TYPES,
+    fileProblem,
+    MAX_MESSAGE,
+} from "@/lib/contact";
 import { CONTACT } from "@/lib/site";
 
 const input =
@@ -20,18 +27,30 @@ const Form = ({ countries }: { countries: string[] }) => {
         null,
     );
 
+    const reason = (problem?: string) => {
+        switch (problem) {
+            case "tooBig":
+            case "badType":
+                return t(`file.${problem}`, { email: CONTACT.email });
+            case "empty":
+                return t("file.empty");
+            case "tooLong":
+                return t("message.tooLong", { max: MAX_MESSAGE });
+            case "email":
+                return t("email.invalid");
+            default:
+                return t("error");
+        }
+    };
     const fail = (problem?: string) =>
-        setAnswer({
-            ok: false,
-            text:
-                problem === "tooBig" || problem === "badType"
-                    ? t(`file.${problem}`, { email: CONTACT.email })
-                    : t("error"),
-        });
+        setAnswer({ ok: false, text: reason(problem) });
 
     const send = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         const form = e.currentTarget;
+        const data = new FormData(form);
+        const message = cleanMessage(String(data.get("message")));
+        if (message.length > MAX_MESSAGE) return fail("tooLong");
         const file = fileInput.current?.files?.[0];
         const problem = file && fileProblem(file);
         if (problem) return fail(problem);
@@ -41,7 +60,7 @@ const Form = ({ countries }: { countries: string[] }) => {
         try {
             const res = await fetch("/api/contact", {
                 method: "POST",
-                body: new FormData(form),
+                body: data,
             });
             if (res.ok) {
                 setAnswer({ ok: true, text: t("success") });
@@ -65,6 +84,8 @@ const Form = ({ countries }: { countries: string[] }) => {
                 type={type}
                 required={name !== "phone"}
                 maxLength={FIELD_MAX[name]}
+                pattern={name === "email" ? EMAIL_PATTERN : undefined}
+                title={name === "email" ? t("email.invalid") : undefined}
                 autoComplete={name === "phone" ? "tel" : name}
                 placeholder={t(`${name}.placeholder`)}
                 className={input}
@@ -114,7 +135,6 @@ const Form = ({ countries }: { countries: string[] }) => {
                     name="message"
                     required
                     rows={5}
-                    maxLength={FIELD_MAX.message}
                     placeholder={t("message.placeholder")}
                     className={input}
                 />

@@ -212,12 +212,12 @@
     }
 }
 
-/* Without JavaScript nothing marks them as revealed, and who asks for less motion gets none. */
+/* Without JavaScript nothing marks them as revealed, and who asks for less motion gets none.
+   Found by part of the name because they are also used as `lg:…` and `max-lg:…`. */
 @media (scripting: none), (prefers-reduced-motion: reduce) {
-    .slide-in-left,
-    .slide-in-right,
-    .fade-up,
-    .scale-in {
+    [class*="slide-in-"],
+    [class*="fade-up"],
+    [class*="scale-in"] {
         opacity: 1 !important;
         transform: none !important;
         transition: none !important;

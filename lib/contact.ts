@@ -16,11 +16,23 @@ export const FIELD_MAX = {
     phone: 40,
     email: 254,
     country: 80,
-    message: 5000,
 };
 
+/** Far above any real enquiry. Past it the form says so: the text is never cut. */
+export const MAX_MESSAGE = 10_000;
+
+/** Browsers send each line break as two characters: on both sides it counts as one. */
+export const cleanMessage = (text: string) =>
+    text.replace(/\r\n?/g, "\n").trim();
+
+/** With its ending: browsers alone would accept `ana@gmail`. */
+export const EMAIL_PATTERN = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
+
 /** What's wrong with a file (key of `contact.form.file`), or null. */
-export function fileProblem(file: File): "tooBig" | "badType" | null {
+export function fileProblem(
+    file: File,
+): "empty" | "tooBig" | "badType" | null {
+    if (file.size === 0) return "empty";
     if (file.size > MAX_FILE) return "tooBig";
     const type = file.name.split(".").pop()?.toLowerCase() ?? "";
     return FILE_TYPES.includes(type) ? null : "badType";

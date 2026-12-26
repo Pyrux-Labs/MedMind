@@ -1,8 +1,14 @@
-import { FIELD_MAX, fileProblem } from "@/lib/contact";
+import {
+    cleanMessage,
+    EMAIL_PATTERN,
+    FIELD_MAX,
+    fileProblem,
+    MAX_MESSAGE,
+} from "@/lib/contact";
 import { env } from "@/lib/env";
 import { sendMail } from "@/lib/mail";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = new RegExp(`^${EMAIL_PATTERN}$`);
 const reject = (error: string) =>
     Response.json({ ok: false, error }, { status: 400 });
 
@@ -16,12 +22,14 @@ export async function POST(request: Request) {
             String(form.get(name) ?? "").trim().slice(0, FIELD_MAX[name]);
         const name = field("name").replace(/\s+/g, " ");
         const email = field("email");
-        const message = field("message");
+        const message = cleanMessage(String(form.get("message") ?? ""));
         if (!name || !message) return reject("fields");
+        if (message.length > MAX_MESSAGE) return reject("tooLong");
         if (!EMAIL.test(email)) return reject("email");
 
         const file = form.get("file");
-        const attached = file instanceof File && file.size > 0 ? file : null;
+        // When none was chosen, browsers send one without a name.
+        const attached = file instanceof File && file.name ? file : null;
         const problem = attached && fileProblem(attached);
         if (problem) return reject(problem);
 

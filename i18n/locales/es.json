@@ -151,7 +151,8 @@
             },
             "email": {
                 "label": "Correo electrónico",
-                "placeholder": "Ingrese su correo electrónico"
+                "placeholder": "Ingrese su correo electrónico",
+                "invalid": "Escriba el correo completo, por ejemplo nombre@dominio.com."
             },
             "country": {
                 "label": "País",
@@ -159,7 +160,8 @@
             },
             "message": {
                 "label": "Mensaje",
-                "placeholder": "Cuéntenos sobre su proyecto"
+                "placeholder": "Cuéntenos sobre su proyecto",
+                "tooLong": "El mensaje supera los {max, number} caracteres. Puede acortarlo o adjuntarlo como archivo."
             },
             "file": {
                 "label": "Adjunte un archivo",
@@ -167,7 +169,8 @@
                 "noFile": "Ningún archivo seleccionado",
                 "hint": "hasta 4 MB",
                 "tooBig": "El archivo pesa más de 4 MB. Puede enviarlo por correo a {email}.",
-                "badType": "Ese tipo de archivo no se puede enviar por aquí. Puede enviarlo por correo a {email}."
+                "badType": "Ese tipo de archivo no se puede enviar por aquí. Puede enviarlo por correo a {email}.",
+                "empty": "El archivo está vacío. Revíselo y vuelva a elegirlo."
             },
             "submit": "Enviar",
             "success": "Su mensaje fue enviado correctamente. Nos pondremos en contacto a la brevedad.",

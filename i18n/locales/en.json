@@ -151,7 +151,8 @@
             },
             "email": {
                 "label": "Email",
-                "placeholder": "Enter your email"
+                "placeholder": "Enter your email",
+                "invalid": "Please enter the full email address, for example name@domain.com."
             },
             "country": {
                 "label": "Country",
@@ -159,7 +160,8 @@
             },
             "message": {
                 "label": "Message",
-                "placeholder": "Tell us about your project"
+                "placeholder": "Tell us about your project",
+                "tooLong": "The message is over {max, number} characters. You can shorten it or attach it as a file."
             },
             "file": {
                 "label": "Attach a file",
@@ -167,7 +169,8 @@
                 "noFile": "No file selected",
                 "hint": "up to 4 MB",
                 "tooBig": "The file is larger than 4 MB. You can email it to {email}.",
-                "badType": "That type of file can't be sent here. You can email it to {email}."
+                "badType": "That type of file can't be sent here. You can email it to {email}.",
+                "empty": "The file is empty. Please check it and choose it again."
             },
             "submit": "Submit",
             "success": "Your message was sent successfully. We will contact you shortly.",
