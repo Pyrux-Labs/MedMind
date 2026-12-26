@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
             "Professional medical and educational translation and linguistic services.",
         start_url: "/",
         display: "standalone",
-        background_color: "#F5F0EB",
-        theme_color: "#2D5F5D",
+        background_color: "#dae1e2",
+        theme_color: "#003c42",
         icons: [
             {
                 src: "/icons/favicon.svg",

@@ -4,6 +4,20 @@ import { routing } from "@/i18n/routing";
 export const BASE_URL =
     process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar";
 
+export const CONTACT = {
+    email: "info@medmindls.com",
+    linkedin: "https://www.linkedin.com/company/medmind-linguistic-solutions",
+    instagram: "https://www.instagram.com/medmindls",
+};
+
+/** The site's sections: address and name (texts in `nav`). */
+export const SECTIONS = [
+    ["/", "home"],
+    ["/news", "news"],
+    ["/about", "about"],
+    ["/contact", "contact"],
+] as const;
+
 /** The same path in every language, or one per language when it changes (a note): null where the page doesn't exist. */
 export type LocalePaths = string | Record<string, string | null>;
 

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import NavBar from "@/components/common/NavBar";
 import Footer from "@/components/common/Footer";
 import { ArticleLocaleProvider } from "@/components/common/ArticleLocaleContext";
 import JsonLd from "@/components/common/JsonLd";
-import { BASE_URL } from "@/lib/site";
+import { BASE_URL, CONTACT } from "@/lib/site";
 
 type Params = Promise<{ locale: string }>;
 
@@ -77,14 +76,11 @@ function OrganizationJsonLd({ locale }: { locale: string }) {
                 : "Specialized linguistic solutions in health and education between English and Spanish.",
         contactPoint: {
             "@type": "ContactPoint",
-            email: "info@medmindls.com",
+            email: CONTACT.email,
             contactType: "customer service",
             availableLanguage: ["English", "Spanish"],
         },
-        sameAs: [
-            "https://www.linkedin.com/company/medmind-linguistic-solutions",
-            "https://www.instagram.com/medmindls",
-        ],
+        sameAs: [CONTACT.linkedin, CONTACT.instagram],
         address: {
             "@type": "PostalAddress",
             addressCountry: "AR",
@@ -109,7 +105,9 @@ export default async function LocaleLayout({
 
     setRequestLocale(locale);
 
-    const messages = await getMessages();
+    // Only the texts of the components that run in the browser; the rest are already in the HTML.
+    const { nav, languageSwitcher, common, contact, error } =
+        await getMessages();
 
     return (
         <html lang={locale} className="overflow-x-hidden">
@@ -138,7 +136,9 @@ export default async function LocaleLayout({
             </head>
             <body className="overflow-x-hidden max-w-full" suppressHydrationWarning>
                 <OrganizationJsonLd locale={locale} />
-                <NextIntlClientProvider messages={messages}>
+                <NextIntlClientProvider
+                    messages={{ nav, languageSwitcher, common, contact, error }}
+                >
                     <ArticleLocaleProvider>
                         <NavBar />
                         <main className="px-5 md:px-8 lg:mx-[8%] xl:mx-auto xl:max-w-7xl xl:px-6 animate-page-in">

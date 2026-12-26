@@ -1,41 +1,27 @@
-"use client";
+import Reveal from "./Reveal";
 
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-
-type TitleProps = {
-    text?: string;
+interface TitleProps {
+    text: string;
     subtitle?: string;
-    align?: "left" | "center" | "right";
-    noMargin?: boolean;
-};
+    /** `h1` only for the title of the page. */
+    as?: "h1" | "h2" | "h3";
+    className?: string;
+}
 
 const Title = ({
     text,
     subtitle,
-    align = "left",
-    noMargin = false,
-}: TitleProps) => {
-    const { ref, isVisible } = useScrollReveal<HTMLDivElement>();
-    const alignClass =
-        align === "center"
-            ? "text-center mx-auto"
-            : align === "right"
-              ? "text-right ml-auto"
-              : "text-left";
-
-    return (
-        <div
-            ref={ref}
-            className={`${noMargin ? "mb-7" : "my-16 md:my-30"} ${alignClass} fade-up ${isVisible ? "revealed" : ""}`}
-        >
-            <h1
-                className={`main-title underline underline-offset-8 md:underline-offset-15 decoration-secondary-color decoration-1`}
-            >
+    as: Heading = "h1",
+    className = "my-16 md:my-30",
+}: TitleProps) => (
+    <Reveal className={className}>
+        <div className="fade-up">
+            <Heading className="main-title underline underline-offset-8 md:underline-offset-15 decoration-secondary-color decoration-1">
                 {text}
-            </h1>
+            </Heading>
             {subtitle && <p className="subtitle mt-6 md:mt-11">{subtitle}</p>}
         </div>
-    );
-};
+    </Reveal>
+);
 
 export default Title;

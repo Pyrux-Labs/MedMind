@@ -3,7 +3,11 @@
         "home": "Inicio",
         "news": "Noticias",
         "about": "Sobre MedMind",
-        "contact": "Contacto"
+        "contact": "Contacto",
+        "logo": "MedMind, inicio",
+        "label": "Principal",
+        "open": "Abrir el menú",
+        "close": "Cerrar el menú"
     },
     "meta": {
         "home": {
@@ -36,7 +40,8 @@
             "Documentación de ensayos clínicos.",
             "Materiales educativos para pacientes.",
             "Guías y formularios de seguros médicos."
-        ]
+        ],
+        "imageAlt": "Consulta pediátrica en un consultorio médico"
     },
     "education": {
         "title": "Educación",
@@ -46,7 +51,8 @@
             "Programas educativos e informes académicos.",
             "Cursos de aprendizaje electrónico.",
             "Protocolos institucionales."
-        ]
+        ],
+        "imageAlt": "Estudiante escribiendo en clase"
     },
     "services": {
         "title": "Servicios",
@@ -69,7 +75,8 @@
         "clarity": {
             "title": "Claridad",
             "description": "Facilitamos la comunicación a través de mensajes directos, comprensibles y efectivos."
-        }
+        },
+        "imageAlt": "Manos de un profesional de la salud sobre las de un paciente"
     },
     "callToAction": {
         "question": "¿Algún proyecto en mente?",
@@ -78,11 +85,7 @@
     "footer": {
         "tagline": "MedMind es una aliada para traducciones conscientes enfocada en tender puentes lingüísticos con empatía, precisión y una visión profundamente humana.",
         "sections": "Secciones",
-        "home": "Inicio",
-        "news": "Noticias",
-        "about": "Sobre MedMind",
-        "contact": "Contacto",
-        "rights": "© 2026 MedMind . Todos los derechos reservados.",
+        "rights": "© 2026 MedMind. Todos los derechos reservados.",
         "sponsor": "Diseñado por"
     },
     "news": {
@@ -130,7 +133,9 @@
         }
     },
     "common": {
-        "emailCopied": "Email copiado al portapapeles"
+        "emailCopied": "Email copiado al portapapeles",
+        "profile": "{name} en {network}",
+        "copyEmail": "Copiar el correo {email}"
     },
     "contact": {
         "title": "Su mensaje, en buenas manos",
@@ -159,7 +164,10 @@
             "file": {
                 "label": "Adjunte un archivo",
                 "button": "Elegir archivo",
-                "noFile": "Ningún archivo seleccionado"
+                "noFile": "Ningún archivo seleccionado",
+                "hint": "hasta 4 MB",
+                "tooBig": "El archivo pesa más de 4 MB. Puede enviarlo por correo a {email}.",
+                "badType": "Ese tipo de archivo no se puede enviar por aquí. Puede enviarlo por correo a {email}."
             },
             "submit": "Enviar",
             "success": "Su mensaje fue enviado correctamente. Nos pondremos en contacto a la brevedad.",
@@ -170,11 +178,6 @@
             "location": "Ubicación",
             "country": "Argentina"
         }
-    },
-    "cta": {
-        "letstalk": "Conversemos",
-        "submit": "Enviar",
-        "next": "Siguiente"
     },
     "languageSwitcher": {
         "label": "Idioma",

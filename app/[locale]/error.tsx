@@ -16,9 +16,9 @@ export default function Error({
             <p className="text">{t("description")}</p>
             <button
                 onClick={reset}
-                className="mt-4 button w-48 h-12 rounded-full bg-main-color flex items-center justify-center hover:border hover:border-main-color hover:bg-main-bg transition-colors duration-200 cursor-pointer"
+                className="mt-4 button uppercase w-48 h-12 rounded-full bg-main-color flex items-center justify-center hover:border hover:border-main-color hover:bg-main-bg hover:text-main-color transition-colors duration-200 cursor-pointer"
             >
-                {t("cta").toUpperCase()}
+                {t("cta")}
             </button>
         </div>
     );

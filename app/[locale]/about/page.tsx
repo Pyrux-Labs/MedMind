@@ -35,7 +35,7 @@ export default async function AboutPage({ params }: { params: Params }) {
 				<Top />
 			</FullBleed>
 			<CardsContainer />
-			<Title text={t("title")} align="center" noMargin={false} />
+			<Title as="h2" text={t("title")} className="my-16 md:my-30 text-center" />
 			<Content />
 		</div>
 	);

@@ -66,8 +66,6 @@
     --keep-calm: "Poppins";
 }
 
-/* --hero-title-start: #a84510;
-	--hero-title-end: #e8641f; */
 
 @layer utilities {
     .main-title {
@@ -98,7 +96,7 @@
     .button {
         font-family: var(--keep-calm);
         font-size: 16px;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--color-main-bg);
     }
@@ -149,80 +147,94 @@
     }
 }
 
-@keyframes toast-slide {
-    0% {
-        transform: translateY(100%);
-        opacity: 0;
-    }
-    10% {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    80% {
-        transform: translateY(0);
-        opacity: 1;
-    }
+@keyframes toast {
+    0%,
     100% {
         transform: translateY(100%);
         opacity: 0;
     }
+    10%,
+    80% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+.animate-toast {
+    animation: toast 3.2s ease forwards;
 }
 
-.animate-toast-slide {
-    animation: toast-slide 3.2s ease forwards;
-}
-
-/* Scroll reveal animations */
-.slide-in-left {
+/* Entrances: they play when the <Reveal> around them gets `revealed` */
+@utility slide-in-left {
     opacity: 0;
     transform: translateX(-60px);
     transition:
         opacity 800ms ease-out,
         transform 800ms ease-out;
+    .revealed & {
+        opacity: 1;
+        transform: none;
+    }
 }
-.slide-in-right {
+
+@utility slide-in-right {
     opacity: 0;
     transform: translateX(60px);
     transition:
         opacity 800ms ease-out,
         transform 800ms ease-out;
-}
-.slide-in-left.revealed,
-.slide-in-right.revealed {
-    opacity: 1;
-    transform: translateX(0);
+    .revealed & {
+        opacity: 1;
+        transform: none;
+    }
 }
 
-.fade-up {
+@utility fade-up {
     opacity: 0;
     transform: translateY(30px);
     transition:
         opacity 700ms ease-out,
         transform 700ms ease-out;
-}
-.fade-up.revealed {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.fade-in {
-    opacity: 0;
-    transition: opacity 600ms ease-out;
-}
-.fade-in.revealed {
-    opacity: 1;
+    .revealed & {
+        opacity: 1;
+        transform: none;
+    }
 }
 
-.scale-in {
+@utility scale-in {
     opacity: 0;
     transform: scale(0.95);
     transition:
         opacity 700ms ease-out,
         transform 700ms ease-out;
+    .revealed & {
+        opacity: 1;
+        transform: none;
+    }
 }
-.scale-in.revealed {
-    opacity: 1;
-    transform: scale(1);
+
+/* Without JavaScript nothing marks them as revealed, and who asks for less motion gets none. */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+    .slide-in-left,
+    .slide-in-right,
+    .fade-up,
+    .scale-in {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .animate-page-in,
+    .hero-title,
+    .hero-subtitle,
+    .hero-cta {
+        animation: none;
+    }
+}
+
+/* The page behind an open menu or dialog stays still */
+html:has(dialog:modal) {
+    overflow: hidden;
 }
 
 /* Page transition */
@@ -268,15 +280,4 @@
 }
 .hero-cta {
     animation: hero-fade 700ms ease-out 800ms both;
-}
-
-/* Stagger delays for groups */
-.reveal-delay-1 {
-    transition-delay: 150ms;
-}
-.reveal-delay-2 {
-    transition-delay: 300ms;
-}
-.reveal-delay-3 {
-    transition-delay: 450ms;
 }
