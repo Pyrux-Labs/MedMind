@@ -87,7 +87,10 @@
     },
     "news": {
         "title": "Novedades",
+        "author": "Escrito por",
+        "empty": "Aún no hay novedades publicadas.",
         "pagination": {
+            "label": "Páginas de novedades",
             "prev": "Anterior",
             "next": "Siguiente"
         }
@@ -174,8 +177,9 @@
         "next": "Siguiente"
     },
     "languageSwitcher": {
-        "spanish": "Español",
-        "english": "English"
+        "label": "Idioma",
+        "es": "Español",
+        "en": "English"
     },
     "notFound": {
         "title": "Página no encontrada",

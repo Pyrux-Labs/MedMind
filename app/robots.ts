@@ -1,12 +1,9 @@
 import type { MetadataRoute } from "next";
+import { BASE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
     return {
-        rules: {
-            userAgent: "*",
-            allow: "/",
-            disallow: "/api/",
-        },
-        sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar"}/sitemap.xml`,
+        rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+        sitemap: `${BASE_URL}/sitemap.xml`,
     };
 }

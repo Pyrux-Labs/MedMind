@@ -87,7 +87,10 @@
     },
     "news": {
         "title": "What's new",
+        "author": "Written by",
+        "empty": "No news published yet.",
         "pagination": {
+            "label": "News pages",
             "prev": "Previous",
             "next": "Next"
         }
@@ -174,8 +177,9 @@
         "next": "Next"
     },
     "languageSwitcher": {
-        "spanish": "Español",
-        "english": "English"
+        "label": "Language",
+        "es": "Español",
+        "en": "English"
     },
     "notFound": {
         "title": "Page not found",

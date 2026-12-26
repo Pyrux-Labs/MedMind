@@ -1,32 +1,26 @@
-"use client";
-import type { Article } from "@/lib/api/articles";
-import { getStrapiURL } from "@/lib/strapi";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import type { Article } from "@/lib/news";
 
-interface FooterProps {
-    article: Article;
-}
-
-const Footer = ({ article }: FooterProps) => {
-    if (!article.author || !article.author.avatar) return null;
+const Footer = ({ author }: { author: NonNullable<Article["author"]> }) => {
+    const t = useTranslations("news");
 
     return (
-        <div className="flex items-center justify-end gap-2.5">
-            <Image
-                src={getStrapiURL(article.author.avatar.url)}
-                alt={
-                    article.author.avatar.alternativeText ??
-                    article.author.fullname
-                }
-                width={62}
-                height={62}
-                className="rounded-full"
-            />
+        <footer className="flex items-center justify-end gap-2.5">
+            {author.avatarUrl && (
+                <Image
+                    src={author.avatarUrl}
+                    alt=""
+                    width={62}
+                    height={62}
+                    className="size-15.5 rounded-full object-cover"
+                />
+            )}
             <div>
-                <p className="label text-footer-labels!">Autora</p>
-                <p className="label">{article.author.fullname}</p>
+                <p className="label text-footer-labels!">{t("author")}</p>
+                <p className="label">{author.name}</p>
             </div>
-        </div>
+        </footer>
     );
 };
 

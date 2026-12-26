@@ -1,82 +1,76 @@
 "use client";
 
-import { useLocale } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { useState } from "react";
-import { useArticleLocaleMap } from "./ArticleLocaleContext";
 import Image from "next/image";
-
-const languages = [
-	{ code: "es" as const, label: "Español" },
-	{ code: "en" as const, label: "English" },
-];
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { useArticlePaths } from "./ArticleLocaleContext";
 
 const LanguageDropdown = () => {
+	const t = useTranslations("languageSwitcher");
 	const locale = useLocale();
 	const pathname = usePathname();
-	const router = useRouter();
+	const articlePaths = useArticlePaths();
 	const [open, setOpen] = useState(false);
-	const localeSlugMap = useArticleLocaleMap();
+	const menuId = useId();
+	const wrapperRef = useRef<HTMLDivElement>(null);
 
-	const selected = languages.find((l) => l.code === locale) || languages[0];
+	useEffect(() => {
+		if (!open) return;
+		const onPointerDown = (e: PointerEvent) => {
+			if (!wrapperRef.current?.contains(e.target as Node)) setOpen(false);
+		};
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		document.addEventListener("pointerdown", onPointerDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("pointerdown", onPointerDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [open]);
 
-	const toggleOpen = () => setOpen((v) => !v);
-
-	const selectLanguage = (lang: (typeof languages)[number]) => {
-		setOpen(false);
-		const targetSlug = localeSlugMap[lang.code];
-		if (targetSlug) {
-			router.replace(`/news/${targetSlug}`, { locale: lang.code });
-		} else {
-			router.replace(pathname, { locale: lang.code });
-		}
-	};
+	// A note has another address in each language; the ones that aren't translated go to the list.
+	const pathIn = (language: string) =>
+		articlePaths[language] ??
+		(pathname.startsWith("/news/") ? "/news" : pathname);
 
 	return (
-		<div className="relative flex px-2 select-none z-1">
-			<div
-				className={`w-23 border border-main-color bg-main-bg transition-all duration-150
+		<div ref={wrapperRef} className="relative flex w-fit px-2 select-none z-1">
+			<button
+				type="button"
+				onClick={() => setOpen((v) => !v)}
+				aria-expanded={open}
+				aria-controls={menuId}
+				aria-label={`${t("label")}: ${t(locale)}`}
+				className={`w-23 h-7 px-3 flex items-center justify-between cursor-pointer leading-none border border-main-color bg-main-bg transition-all duration-150
                 ${open ? "rounded-t-xl border-b-transparent" : "rounded-xl"}`}>
-				<div
-					className="h-6.5 px-3 flex items-center justify-between cursor-pointer leading-none"
-					onClick={toggleOpen}
-					role="button"
-					aria-expanded={open}
-					aria-label={selected.label}
-					tabIndex={0}
-					onKeyDown={(e) => {
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							toggleOpen();
-						}
-					}}>
-					<Image
-						src="/icons/language.svg"
-						alt="language"
-						width={16}
-						height={18}
-					/>
-					<p className="label leading-none translate-y-px">{selected.label}</p>
-				</div>
-			</div>
+				<Image src="/icons/language.svg" alt="" width={16} height={18} />
+				<span className="label leading-none translate-y-px">{t(locale)}</span>
+			</button>
 
 			<div
+				id={menuId}
 				className={`absolute top-full left-2 right-2 rounded-b-xl border border-t-0 border-main-color bg-main-bg
                 origin-top transition-all duration-200 ease-out
-                ${
-									open
-										? "opacity-100 scale-y-100 pointer-events-auto"
-										: "opacity-0 scale-y-75 pointer-events-none"
-								}`}>
-				{languages
-					.filter((lang) => lang.code !== selected.code)
-					.map((lang) => (
-						<div
-							key={lang.code}
-							className="h-6.5 px-3 flex items-center justify-end cursor-pointer border-t border-main-color hover:bg-main-color/10 transition-colors duration-100"
-							onClick={() => selectLanguage(lang)}>
-							<p className="label leading-none translate-y-px">{lang.label}</p>
-						</div>
+                ${open ? "visible opacity-100 scale-y-100" : "invisible opacity-0 scale-y-75"}`}>
+				{routing.locales
+					.filter((language) => language !== locale)
+					.map((language) => (
+						<Link
+							key={language}
+							href={pathIn(language)}
+							locale={language}
+							lang={language}
+							replace
+							onClick={() => setOpen(false)}
+							className="h-6.5 px-3 flex items-center justify-end border-t border-main-color hover:bg-main-color/10 transition-colors duration-100">
+							<span className="label leading-none translate-y-px">
+								{t(language)}
+							</span>
+						</Link>
 					))}
 			</div>
 		</div>
