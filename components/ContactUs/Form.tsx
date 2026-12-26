@@ -1,191 +1,179 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState, useMemo } from "react";
-import countries from "i18n-iso-countries";
-import localeEN from "i18n-iso-countries/langs/en.json";
-import localeES from "i18n-iso-countries/langs/es.json";
+import { useRef, useState } from "react";
+import { FIELD_MAX, FILE_TYPES, fileProblem } from "@/lib/contact";
+import { CONTACT } from "@/lib/site";
 
-countries.registerLocale(localeEN);
-countries.registerLocale(localeES);
+const input =
+    "w-full rounded-lg px-3 py-2.5 bg-white text placeholder:text-footer-labels focus:outline-none focus:ring-2 focus:ring-secondary-color transition-shadow duration-200";
+const row = "flex flex-col md:flex-row gap-4 md:gap-6 w-full";
+const column = "flex flex-col gap-2 w-full";
 
-const Form = ({ locale }: { locale: string }) => {
+/** `countries`: names in the page's language, sent by the server so the browser doesn't load them all. */
+const Form = ({ countries }: { countries: string[] }) => {
     const t = useTranslations("contact.form");
-    const lang = locale === "es" ? "es" : "en";
-    const countryList = useMemo(() => {
-        const names = countries.getNames(lang, { select: "official" });
-        return Object.values(names).sort((a, b) => a.localeCompare(b, lang));
-    }, [lang]);
+    const fileInput = useRef<HTMLInputElement>(null);
+    const [fileName, setFileName] = useState("");
+    const [sending, setSending] = useState(false);
+    const [answer, setAnswer] = useState<{ ok: boolean; text: string } | null>(
+        null,
+    );
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [fileName, setFileName] = useState<string>("");
-    const [status, setStatus] = useState<
-        "idle" | "loading" | "success" | "error"
-    >("idle");
+    const fail = (problem?: string) =>
+        setAnswer({
+            ok: false,
+            text:
+                problem === "tooBig" || problem === "badType"
+                    ? t(`file.${problem}`, { email: CONTACT.email })
+                    : t("error"),
+        });
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        setFileName(file ? file.name : "");
-    };
-
-    const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+    const send = async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setStatus("loading");
+        const form = e.currentTarget;
+        const file = fileInput.current?.files?.[0];
+        const problem = file && fileProblem(file);
+        if (problem) return fail(problem);
 
-        const form = e.currentTarget as HTMLFormElement;
-        const formData = new FormData(form);
-
+        setAnswer(null);
+        setSending(true);
         try {
             const res = await fetch("/api/contact", {
                 method: "POST",
-                body: formData,
+                body: new FormData(form),
             });
             if (res.ok) {
-                setStatus("success");
+                setAnswer({ ok: true, text: t("success") });
                 form.reset();
                 setFileName("");
             } else {
-                setStatus("error");
+                const { error } = await res.json().catch(() => ({}));
+                fail(error);
             }
         } catch {
-            setStatus("error");
+            fail();
         }
+        setSending(false);
     };
+
+    const field = (name: "name" | "phone" | "email", type: string) => (
+        <label className={column}>
+            <span className="label">{t(`${name}.label`)}</span>
+            <input
+                name={name}
+                type={type}
+                required={name !== "phone"}
+                maxLength={FIELD_MAX[name]}
+                autoComplete={name === "phone" ? "tel" : name}
+                placeholder={t(`${name}.placeholder`)}
+                className={input}
+            />
+        </label>
+    );
 
     return (
         <form
-            onSubmit={handleSubmit}
+            onSubmit={send}
             className="flex flex-col gap-5 md:gap-7.5 items-center rounded-lg shadow-custom p-5 py-8 md:p-9.5 md:py-15 mx-0 md:mx-[5%] lg:mx-[10%]"
         >
-            {/* Honeypot: campo invisible para atrapar bots */}
+            {/* only bots see it and fill it */}
             <input
                 name="honeypot"
                 type="text"
-                style={{ display: "none" }}
+                className="hidden"
                 tabIndex={-1}
                 autoComplete="off"
-                aria-hidden="true"
             />
-
-            {/* Row 1: Name + Phone */}
-            <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full">
-                <div className="flex flex-col gap-2 w-full">
-                    <label className="label" htmlFor="name">{t("name.label")}</label>
-                    <input
-                        id="name"
-                        name="name"
-                        type="text"
-                        required
-                        placeholder={t("name.placeholder")}
-                        className="w-full rounded-lg px-3 py-2.5 bg-white text placeholder:text-footer-labels focus:outline-none focus:ring-2 focus:ring-secondary-color transition-shadow duration-200"
-                    />
-                </div>
-                <div className="flex flex-col gap-2 w-full">
-                    <label className="label" htmlFor="phone">{t("phone.label")}</label>
-                    <input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        placeholder={t("phone.placeholder")}
-                        className="w-full rounded-lg px-3 py-2.5 bg-white text placeholder:text-footer-labels focus:outline-none focus:ring-2 focus:ring-secondary-color transition-shadow duration-200"
-                    />
-                </div>
+            <div className={row}>
+                {field("name", "text")}
+                {field("phone", "tel")}
             </div>
-
-            {/* Row 2: Email + Country */}
-            <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full">
-                <div className="flex flex-col gap-2 w-full">
-                    <label className="label" htmlFor="email">{t("email.label")}</label>
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        required
-                        placeholder={t("email.placeholder")}
-                        className="w-full rounded-lg px-3 py-2.5 bg-white text placeholder:text-footer-labels focus:outline-none focus:ring-2 focus:ring-secondary-color transition-shadow duration-200"
-                    />
-                </div>
-                <div className="flex flex-col gap-2 w-full">
-                    <label className="label" htmlFor="country">{t("country.label")}</label>
+            <div className={row}>
+                {field("email", "email")}
+                <label className={column}>
+                    <span className="label">{t("country.label")}</span>
                     <select
-                        id="country"
                         name="country"
                         defaultValue=""
-                        aria-label={t("country.label")}
-                        className="w-full rounded-lg px-3 py-2.5 bg-white text placeholder:text-footer-labels focus:outline-none focus:ring-2 focus:ring-secondary-color transition-shadow duration-200"
+                        autoComplete="country-name"
+                        className={input}
                     >
                         <option value="" disabled>
                             {t("country.placeholder")}
                         </option>
-                        {countryList.map((c) => (
-                            <option key={c} value={c}>
-                                {c}
-                            </option>
+                        {countries.map((country) => (
+                            <option key={country}>{country}</option>
                         ))}
                     </select>
-                </div>
+                </label>
             </div>
-
-            {/* Row 3: Message */}
-            <div className="flex flex-col gap-2 w-full">
-                <label className="label" htmlFor="message">{t("message.label")}</label>
+            <label className={column}>
+                <span className="label">{t("message.label")}</span>
                 <textarea
-                    id="message"
                     name="message"
                     required
                     rows={5}
+                    maxLength={FIELD_MAX.message}
                     placeholder={t("message.placeholder")}
-                    className="w-full rounded-lg px-3 py-2.5 bg-white text placeholder:text-footer-labels focus:outline-none focus:ring-2 focus:ring-secondary-color transition-shadow duration-200"
+                    className={input}
                 />
-            </div>
+            </label>
 
-            {/* Row 4: File upload + Submit */}
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full items-start sm:items-end">
-                <div className="flex flex-col gap-2 w-full">
-                    <label className="label">{t("file.label")}</label>
+                <div className={`${column} min-w-0`}>
+                    <span className="label" id="file-label">
+                        {t("file.label")}{" "}
+                        <span className="opacity-80">({t("file.hint")})</span>
+                    </span>
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="border-2 border-secondary-color label rounded-xl px-4 py-2 hover:bg-secondary-color hover:text-white transition-colors duration-200 cursor-pointer shrink-0"
+                            aria-describedby="file-label file-name"
+                            onClick={() => fileInput.current?.click()}
+                            className="border-2 border-secondary-color label rounded-xl px-4 py-2 hover:bg-secondary-color transition-colors duration-200 cursor-pointer shrink-0"
                         >
                             {t("file.button")}
                         </button>
-                        <span className="label truncate">
+                        <span id="file-name" className="label truncate">
                             {fileName || t("file.noFile")}
                         </span>
                         <input
-                            ref={fileInputRef}
+                            ref={fileInput}
                             name="file"
                             type="file"
+                            accept={FILE_TYPES.map((type) => `.${type}`).join()}
+                            aria-labelledby="file-label"
                             className="hidden"
-                            onChange={handleFileChange}
+                            onChange={(e) =>
+                                setFileName(e.target.files?.[0]?.name ?? "")
+                            }
                         />
                     </div>
                 </div>
-                {/* Submit */}
                 <button
                     type="submit"
-                    disabled={status === "loading"}
-                    className="button w-full sm:w-40 h-12 rounded-4xl bg-main-color flex items-center justify-center hover:border hover:border-main-color hover:bg-main-bg transition-all duration-300 ease-out disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                    disabled={sending}
+                    aria-label={t("submit")}
+                    className="button uppercase w-full sm:w-40 h-12 rounded-4xl bg-main-color flex items-center justify-center hover:border hover:border-main-color hover:bg-main-bg hover:text-main-color transition-all duration-300 ease-out disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shrink-0"
                 >
-                    {status === "loading" ? (
-                        <div className="w-5 h-5 border-2 border-main-bg border-t-transparent rounded-full animate-spin" />
+                    {sending ? (
+                        <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                     ) : (
-                        t("submit").toUpperCase()
+                        t("submit")
                     )}
                 </button>
             </div>
 
-            {/* Feedback messages */}
-            {status === "success" && (
-                <p className="text-secondary-color text-sm font-medium">
-                    {t("success")}
-                </p>
-            )}
-            {status === "error" && (
-                <p className="text-red text-sm font-medium">{t("error")}</p>
-            )}
+            <div role="status" className="w-full empty:hidden">
+                {answer && (
+                    <p
+                        className={`text text-main-color! border-l-4 pl-3 ${answer.ok ? "border-secondary-color" : "border-red"}`}
+                    >
+                        {answer.text}
+                    </p>
+                )}
+            </div>
         </form>
     );
 };
