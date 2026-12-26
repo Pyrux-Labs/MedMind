@@ -3,9 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Title from "@/components/common/Title";
 import Footer from "@/components/ContactUs/Footer";
 import Form from "@/components/ContactUs/Form";
+import { pageMetadata } from "@/lib/site";
 
-const BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar";
 type Params = Promise<{ locale: string }>;
 
 export async function generateMetadata({
@@ -15,20 +14,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { locale } = await params;
 	const t = await getTranslations({ locale, namespace: "meta.contact" });
-	const otherLocale = locale === "es" ? "en" : "es";
-	return {
+	return pageMetadata({
+		locale,
+		path: "/contact",
 		title: t("title"),
 		description: t("description"),
-		alternates: {
-			canonical: `${BASE_URL}/${locale}/contact`,
-			languages: { [otherLocale]: `${BASE_URL}/${otherLocale}/contact` },
-		},
-		openGraph: {
-			title: t("title"),
-			description: t("description"),
-			url: `${BASE_URL}/${locale}/contact`,
-		},
-	};
+	});
 }
 
 export default async function ContactPage({ params }: { params: Params }) {

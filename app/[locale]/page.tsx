@@ -6,9 +6,8 @@ import Service from "@/components/Landing/Service";
 import Top from "@/components/Landing/Top";
 import Values from "@/components/Landing/Values";
 import FullBleed from "@/components/common/FullBleed";
+import { pageMetadata } from "@/lib/site";
 
-const BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.medmind.com.ar";
 type Params = Promise<{ locale: string }>;
 
 export async function generateMetadata({
@@ -18,20 +17,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { locale } = await params;
 	const t = await getTranslations({ locale, namespace: "meta.home" });
-	const otherLocale = locale === "es" ? "en" : "es";
-	return {
+	return pageMetadata({
+		locale,
+		path: "",
 		title: t("title"),
 		description: t("description"),
-		alternates: {
-			canonical: `${BASE_URL}/${locale}`,
-			languages: { [otherLocale]: `${BASE_URL}/${otherLocale}` },
-		},
-		openGraph: {
-			title: t("title"),
-			description: t("description"),
-			url: `${BASE_URL}/${locale}`,
-		},
-	};
+	});
 }
 
 export default async function Home({ params }: { params: Params }) {
