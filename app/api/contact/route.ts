@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import nodemailer, { type SendMailOptions } from "nodemailer";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
             },
         });
 
-        const attachments: nodemailer.SendMailOptions["attachments"] = [];
+        const attachments: SendMailOptions["attachments"] = [];
         if (file && file.size > 0) {
             if (file.size > MAX_FILE_SIZE) {
                 return NextResponse.json(
