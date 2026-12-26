@@ -36,6 +36,8 @@ export async function saveNote(form: FormData): Promise<Result<SavedNote>> {
     const input = parseNote(form.get("note"));
     if (!input)
         return fail("No se pudo leer la nota. Recargá la página y probá de nuevo.");
+    if (LOCALES.every((l) => isEmpty(input.texts[l])))
+        return fail("Escribí un título o un texto primero.");
 
     // The photo and the addresses in use are read here, never taken from the browser.
     const current =
@@ -57,7 +59,8 @@ export async function saveNote(form: FormData): Promise<Result<SavedNote>> {
         const text = input.texts[locale];
         const missing = text.published && missingIn(text, locale);
         if (missing) return fail(missing);
-        if (isEmpty(text)) continue;
+        // The description of the photo may come before the text.
+        if (isEmpty(text) && !text.coverAlt.trim()) continue;
 
         // Once published, a note keeps its address even if the title changes: there may be links to it.
         const saved = before?.note_texts.find((t) => t.locale === locale);
@@ -88,7 +91,6 @@ export async function saveNote(form: FormData): Promise<Result<SavedNote>> {
             published: text.published,
         });
     }
-    if (texts.length === 0) return fail("Escribí un título o un texto primero.");
 
     const photo = photoIn(form);
     let uploaded: string | null = null;
@@ -114,7 +116,8 @@ export async function saveNote(form: FormData): Promise<Result<SavedNote>> {
         })
         .single();
     if (error) {
-        await removePhoto(supabase, uploaded);
+        // Without a code the answer got lost on the way: the note may be saved and using the photo.
+        if (error.code) await removePhoto(supabase, uploaded);
         return fail(explain(error));
     }
     if (oldCover !== cover) await removePhoto(supabase, oldCover);

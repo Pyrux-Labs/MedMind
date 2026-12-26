@@ -172,8 +172,9 @@ const NoteEditor = ({ note, authors, siteUrl }: NoteEditorProps) => {
                 // what was changed while it was being saved stays as unsaved
                 setPhoto((p) => (p === photo ? undefined : p));
                 setMessage({ done });
+                // only `?id=` changes: another path would load a new editor while they're still typing
                 if (saved.id === null)
-                    window.history.replaceState(null, "", `/panel/notas/${id}`);
+                    window.history.replaceState(null, "", `?id=${id}`);
             },
         );
     };
@@ -193,27 +194,49 @@ const NoteEditor = ({ note, authors, siteUrl }: NoteEditorProps) => {
         send(now, onSite ? "Guardado. El sitio ya muestra los cambios." : "Borrador guardado.");
     };
 
+    const incomplete = (l: Locale) => {
+        setLocale(l);
+        setMessage({ error: missingIn(draft.texts[l], l) ?? undefined });
+    };
+
+    /** Says what is going to be on the site, language by language, and asks: a translation may be only half done. */
     const publish = () => {
-        const written = LOCALES.filter((l) => !isEmpty(draft.texts[l]));
-        const half = written.find((l) => missingIn(draft.texts[l], l));
-        if (half || written.length === 0) {
-            const l = half ?? "es";
-            setLocale(l);
-            setMessage({ error: missingIn(draft.texts[l], l) ?? undefined });
-            return;
-        }
-        const run = () =>
-            send(
-                { es: written.includes("es"), en: written.includes("en") },
-                "Publicada. Ya se ve en el sitio.",
-            );
-        const absent = LOCALES.find((l) => !written.includes(l));
-        if (!absent) return run();
+        const waiting = LOCALES.filter((l) => !now[l] && !isEmpty(draft.texts[l]));
+        const ready = waiting.filter((l) => !missingIn(draft.texts[l], l));
+        const cut = LOCALES.find((l) => now[l] && missingIn(draft.texts[l], l));
+        if (cut || ready.length === 0) return incomplete(cut ?? waiting[0]);
+
+        const answer = (label: string, out: Locale[]) => ({
+            label,
+            run: () =>
+                send(
+                    {
+                        es: now.es || out.includes("es"),
+                        en: now.en || out.includes("en"),
+                    },
+                    "Publicada. Ya se ve en el sitio.",
+                ),
+        });
+        if (ready.length > 1)
+            return setQuestion({
+                title: "¿En qué idiomas la publicamos?",
+                text: "Se va a ver tal como está ahora. Si una traducción no está terminada, dejala como borrador y publicala después.",
+                answers: [
+                    answer("En los dos", ready),
+                    ...ready.map((l) => answer(`Sólo en ${LANGUAGE_NAME[l]}`, [l])),
+                ],
+            });
+        const [l] = ready;
+        const other = LOCALES.find((x) => x !== l) ?? l;
+        const rest = now[other]
+            ? `La versión en ${LANGUAGE_NAME[other]} ya está en el sitio y se actualiza también.`
+            : isEmpty(draft.texts[other])
+              ? `Falta la versión en ${LANGUAGE_NAME[other]}: la podés agregar después.`
+              : `La versión en ${LANGUAGE_NAME[other]} está incompleta: queda como borrador.`;
         setQuestion({
-            title: `Falta la versión en ${LANGUAGE_NAME[absent]}`,
-            text: `En el sitio en ${LANGUAGE_NAME[absent]} esta nota no va a aparecer. Podés agregarla después.`,
-            yes: `Publicar sólo en ${LANGUAGE_NAME[written[0]]}`,
-            run,
+            title: `¿Publicar en ${LANGUAGE_NAME[l]}?`,
+            text: rest,
+            answers: [answer(`Publicar en ${LANGUAGE_NAME[l]}`, ready)],
         });
     };
 
@@ -221,26 +244,34 @@ const NoteEditor = ({ note, authors, siteUrl }: NoteEditorProps) => {
         setQuestion({
             title: "¿Quitar la nota del sitio?",
             text: "Deja de verse en los dos idiomas. Queda guardada acá como borrador y la podés volver a publicar.",
-            yes: "Quitar del sitio",
-            run: () =>
-                send({ es: false, en: false }, "La nota ya no está en el sitio."),
+            answers: [
+                {
+                    label: "Quitar del sitio",
+                    run: () =>
+                        send({ es: false, en: false }, "La nota ya no está en el sitio."),
+                },
+            ],
         });
 
     const remove = (id: number) =>
         setQuestion({
             title: "¿Borrar la nota?",
             text: "Se borra en los dos idiomas, con su foto. No se puede deshacer.",
-            yes: "Borrar para siempre",
-            run: () =>
-                attempt(
-                    () => deleteNote(id),
-                    () => {
-                        backup.write(key, null);
-                        setDraft(draftOf(saved));
-                        setPhoto(undefined);
-                        router.replace("/panel");
-                    },
-                ),
+            answers: [
+                {
+                    label: "Borrar para siempre",
+                    run: () =>
+                        attempt(
+                            () => deleteNote(id),
+                            () => {
+                                backup.write(key, null);
+                                setDraft(draftOf(saved));
+                                setPhoto(undefined);
+                                router.replace("/panel");
+                            },
+                        ),
+                },
+            ],
         });
 
     const text = draft.texts[locale];

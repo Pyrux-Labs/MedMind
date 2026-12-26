@@ -27,7 +27,7 @@ export default async function NotesPage() {
         <div className="flex flex-col gap-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="main-title">Notas</h1>
-                <Link href="/panel/notas/nueva" className={primary}>
+                <Link href="/panel/notas" className={primary}>
                     Nueva nota
                 </Link>
             </div>
@@ -42,7 +42,7 @@ export default async function NotesPage() {
                     return (
                         <li key={note.id}>
                             <Link
-                                href={`/panel/notas/${note.id}`}
+                                href={`/panel/notas?id=${note.id}`}
                                 className={`${card} flex items-center gap-4 md:gap-6 p-3! md:p-4! hover:shadow-lg transition-shadow duration-200`}
                             >
                                 <div className="relative size-20 shrink-0 overflow-hidden rounded-sm bg-secondary-bg md:h-20 md:w-32">

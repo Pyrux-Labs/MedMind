@@ -6,8 +6,8 @@ import { primary, secondary } from "./styles";
 export interface Question {
     title: string;
     text: string;
-    yes: string;
-    run: () => void;
+    /** What can be done, the main one first. */
+    answers: { label: string; run: () => void }[];
 }
 
 const ConfirmDialog = ({
@@ -37,19 +37,22 @@ const ConfirmDialog = ({
                         {question.title}
                     </h2>
                     <p className="text">{question.text}</p>
-                    <div className="flex flex-wrap justify-end gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row-reverse sm:flex-wrap">
+                        {question.answers.map(({ label, run }, i) => (
+                            <button
+                                key={label}
+                                type="button"
+                                onClick={() => {
+                                    onClose();
+                                    run();
+                                }}
+                                className={i === 0 ? primary : secondary}
+                            >
+                                {label}
+                            </button>
+                        ))}
                         <button type="button" onClick={onClose} className={secondary}>
                             Cancelar
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                onClose();
-                                question.run();
-                            }}
-                            className={primary}
-                        >
-                            {question.yes}
                         </button>
                     </div>
                 </div>

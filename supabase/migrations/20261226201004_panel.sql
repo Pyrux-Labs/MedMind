@@ -1,4 +1,5 @@
--- The panel: a new note is saved without id (defaults), and the site itself sends the "new password" mail.
+-- The panel: a new note is saved without id (defaults), a language stays while it has a title, a text or a photo description,
+-- and the site itself sends the "new password" mail.
 
 create or replace function public.save_note(
   p_id bigint default null, p_seen timestamptz default null, p_author_id bigint default null, p_cover_path text default null, p_texts jsonb default '[]')
@@ -23,13 +24,13 @@ begin
    where t.note_id = v_id
      and not exists (
        select 1 from jsonb_array_elements(p_texts) x
-        where x ->> 'locale' = t.locale and btrim(coalesce(x ->> 'title', '') || coalesce(x ->> 'content', '')) <> '');
+        where x ->> 'locale' = t.locale and btrim(concat(x ->> 'title', x ->> 'content', x ->> 'cover_alt')) <> '');
 
   insert into public.note_texts as t (note_id, locale, slug, title, content, cover_alt, published, published_at)
   select v_id, x ->> 'locale', x ->> 'slug', btrim(x ->> 'title'), x ->> 'content', btrim(coalesce(x ->> 'cover_alt', '')),
          (x ->> 'published')::boolean, case when (x ->> 'published')::boolean then v_now end
     from jsonb_array_elements(p_texts) x
-   where btrim(coalesce(x ->> 'title', '') || coalesce(x ->> 'content', '')) <> ''
+   where btrim(concat(x ->> 'title', x ->> 'content', x ->> 'cover_alt')) <> ''
   on conflict (note_id, locale) do update
     set slug = excluded.slug, title = excluded.title, content = excluded.content, cover_alt = excluded.cover_alt,
         published = excluded.published, published_at = coalesce(t.published_at, excluded.published_at);

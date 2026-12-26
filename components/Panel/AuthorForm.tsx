@@ -87,8 +87,12 @@ const AuthorForm = ({ author }: AuthorFormProps) => {
                                 setQuestion({
                                     title: `¿Borrar a ${author.name}?`,
                                     text: "Se borra con su foto. No se puede deshacer.",
-                                    yes: "Borrar",
-                                    run: () => attempt(() => deleteAuthor(author.id), () => {}),
+                                    answers: [
+                                        {
+                                            label: "Borrar",
+                                            run: () => attempt(() => deleteAuthor(author.id), () => {}),
+                                        },
+                                    ],
                                 })
                             }
                         >
