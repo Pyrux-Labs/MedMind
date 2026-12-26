@@ -1,5 +1,18 @@
 # MedMind
-Web page for MedMind, translation compopany located in Argentina
+
+Website of MedMind, a translation company from Argentina, with a panel to write its news.
+
+Next.js, Tailwind CSS and next-intl (Spanish and English), with Supabase for the news and Vercel for hosting.
+
+## Run it
+
+```bash
+npm install
+vercel env pull .env.local
+npm run dev
+```
+
+The variables are listed in [CLAUDE.md](CLAUDE.md#env-names).
 
 ## Design
 
