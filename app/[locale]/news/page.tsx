@@ -41,7 +41,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
 
     return (
         <div>
-            <Title text={t("title")} align="left" noMargin={false} />
+            <Title text={t("title")} />
             {articles.length > 0 ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 justify-items-center gap-4 sm:gap-6 lg:gap-10">
                     {articles.map((article) => (

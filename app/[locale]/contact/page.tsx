@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Title from "@/components/common/Title";
 import Footer from "@/components/ContactUs/Footer";
 import Form from "@/components/ContactUs/Form";
+import { countryNames } from "@/lib/countries";
 import { pageMetadata } from "@/lib/site";
 
 type Params = Promise<{ locale: string }>;
@@ -30,8 +31,8 @@ export default async function ContactPage({ params }: { params: Params }) {
 
 	return (
 		<div>
-			<Title text={t("title")} subtitle={t("subtitle")} noMargin={false} />
-			<Form locale={locale} />
+			<Title text={t("title")} subtitle={t("subtitle")} />
+			<Form countries={countryNames(locale)} />
 			<Footer />
 		</div>
 	);

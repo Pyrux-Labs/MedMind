@@ -3,7 +3,11 @@
         "home": "Home",
         "news": "News",
         "about": "About MedMind",
-        "contact": "Contact"
+        "contact": "Contact",
+        "logo": "MedMind, home",
+        "label": "Main",
+        "open": "Open menu",
+        "close": "Close menu"
     },
     "meta": {
         "home": {
@@ -36,7 +40,8 @@
             "Clinical trial documentation.",
             "Educational materials for patients.",
             "Health insurance guides and forms."
-        ]
+        ],
+        "imageAlt": "Pediatric visit at a doctor's office"
     },
     "education": {
         "title": "Education",
@@ -46,7 +51,8 @@
             "Academic programs and reports.",
             "E-learning courses.",
             "Institutional protocols."
-        ]
+        ],
+        "imageAlt": "Student writing in class"
     },
     "services": {
         "title": "Services",
@@ -69,7 +75,8 @@
         "clarity": {
             "title": "Clarity",
             "description": "We facilitate communication through direct, coherent, and effective messages."
-        }
+        },
+        "imageAlt": "A health professional's hands over a patient's"
     },
     "callToAction": {
         "question": "Do you have any project in mind?",
@@ -78,10 +85,6 @@
     "footer": {
         "tagline": "MedMind is an ally for conscious translations focused on building linguistic bridges with empathy, precision, and a deeply human vision.",
         "sections": "Sections",
-        "home": "Home",
-        "news": "News",
-        "about": "About MedMind",
-        "contact": "Contact",
         "rights": "© 2026 MedMind. All rights reserved.",
         "sponsor": "Designed by"
     },
@@ -130,7 +133,9 @@
         }
     },
     "common": {
-        "emailCopied": "Email copied to clipboard"
+        "emailCopied": "Email copied to clipboard",
+        "profile": "{name} on {network}",
+        "copyEmail": "Copy the email {email}"
     },
     "contact": {
         "title": "Leave your message in good hands",
@@ -146,7 +151,8 @@
             },
             "email": {
                 "label": "Email",
-                "placeholder": "Enter your email"
+                "placeholder": "Enter your email",
+                "invalid": "Please enter the full email address, for example name@domain.com."
             },
             "country": {
                 "label": "Country",
@@ -154,12 +160,17 @@
             },
             "message": {
                 "label": "Message",
-                "placeholder": "Tell us about your project"
+                "placeholder": "Tell us about your project",
+                "tooLong": "The message is over {max, number} characters. You can shorten it or attach it as a file."
             },
             "file": {
                 "label": "Attach a file",
                 "button": "Choose file",
-                "noFile": "No file selected"
+                "noFile": "No file selected",
+                "hint": "up to 4 MB",
+                "tooBig": "The file is larger than 4 MB. You can email it to {email}.",
+                "badType": "That type of file can't be sent here. You can email it to {email}.",
+                "empty": "The file is empty. Please check it and choose it again."
             },
             "submit": "Submit",
             "success": "Your message was sent successfully. We will contact you shortly.",
@@ -170,11 +181,6 @@
             "location": "Location",
             "country": "Argentina"
         }
-    },
-    "cta": {
-        "letstalk": "Let's talk",
-        "submit": "Submit",
-        "next": "Next"
     },
     "languageSwitcher": {
         "label": "Language",

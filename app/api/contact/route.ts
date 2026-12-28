@@ -1,97 +1,62 @@
-import { NextRequest, NextResponse } from "next/server";
-import nodemailer, { type SendMailOptions } from "nodemailer";
+import {
+    cleanMessage,
+    EMAIL_PATTERN,
+    FIELD_MAX,
+    fileProblem,
+    MAX_MESSAGE,
+} from "@/lib/contact";
+import { env } from "@/lib/env";
+import { sendMail } from "@/lib/mail";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const EMAIL = new RegExp(`^${EMAIL_PATTERN}$`);
+const reject = (error: string) =>
+    Response.json({ ok: false, error }, { status: 400 });
 
-function escapeHtml(str: string): string {
-    return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
     try {
-        const formData = await req.formData();
+        const form = await request.formData();
+        // A field nobody sees: only a bot fills it, and it's told everything went well.
+        if (form.get("honeypot")) return Response.json({ ok: true });
 
-        // Honeypot: si este campo tiene valor, es un bot
-        const honeypot = (formData.get("honeypot") as string | null) ?? "";
-        if (honeypot) {
-            return NextResponse.json({ ok: true }); // respuesta falsa para no alertar al bot
-        }
+        const field = (name: keyof typeof FIELD_MAX) =>
+            String(form.get(name) ?? "").trim().slice(0, FIELD_MAX[name]);
+        const name = field("name").replace(/\s+/g, " ");
+        const email = field("email");
+        const message = cleanMessage(String(form.get("message") ?? ""));
+        if (!name || !message) return reject("fields");
+        if (message.length > MAX_MESSAGE) return reject("tooLong");
+        if (!EMAIL.test(email)) return reject("email");
 
-        const name = (formData.get("name") as string | null)?.trim() ?? "";
-        const phone = (formData.get("phone") as string | null)?.trim() ?? "";
-        const email = (formData.get("email") as string | null)?.trim() ?? "";
-        const country =
-            (formData.get("country") as string | null)?.trim() ?? "";
-        const message =
-            (formData.get("message") as string | null)?.trim() ?? "";
-        const file = formData.get("file") as File | null;
+        const file = form.get("file");
+        // When none was chosen, browsers send one without a name.
+        const attached = file instanceof File && file.name ? file : null;
+        const problem = attached && fileProblem(attached);
+        if (problem) return reject(problem);
 
-        if (!name || !email || !message) {
-            return NextResponse.json(
-                { ok: false, error: "Missing required fields" },
-                { status: 400 },
-            );
-        }
-
-        if (!EMAIL_RE.test(email)) {
-            return NextResponse.json(
-                { ok: false, error: "Invalid email format" },
-                { status: 400 },
-            );
-        }
-
-        const transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT ?? 587),
-            secure: process.env.SMTP_SECURE === "true",
-            auth: {
-                user: process.env.SMTP_USER,
-                pass: process.env.SMTP_PASS,
-            },
+        await sendMail({
+            to: env("SMTP_TO"),
+            replyTo: { name, address: email },
+            subject: `Consulta de ${name} desde el sitio`,
+            text: [
+                `Nombre: ${name}`,
+                `Correo: ${email}`,
+                `Teléfono: ${field("phone") || "—"}`,
+                `País: ${field("country") || "—"}`,
+                "",
+                message,
+            ].join("\n"),
+            attachments: attached
+                ? [
+                      {
+                          filename: attached.name,
+                          content: Buffer.from(await attached.arrayBuffer()),
+                      },
+                  ]
+                : [],
         });
-
-        const attachments: SendMailOptions["attachments"] = [];
-        if (file && file.size > 0) {
-            if (file.size > MAX_FILE_SIZE) {
-                return NextResponse.json(
-                    { ok: false, error: "File too large (max 10MB)" },
-                    { status: 400 },
-                );
-            }
-            const buffer = Buffer.from(await file.arrayBuffer());
-            attachments.push({
-                filename: file.name,
-                content: buffer,
-            });
-        }
-
-        await transporter.sendMail({
-            from: `"${process.env.SMTP_FROM_NAME ?? "MedMind Contact"}" <${process.env.SMTP_FROM ?? process.env.SMTP_USER}>`,
-            to: process.env.SMTP_TO ?? "pyrux@pyrux.com.ar",
-            replyTo: email,
-            subject: `New contact from ${escapeHtml(name)}`,
-            html: `
-                <h2>Nuevo formulario!</h2>
-                <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-                <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
-                <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-                <p><strong>Country:</strong> ${escapeHtml(country)}</p>
-                <p><strong>Message:</strong></p>
-                <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
-            `,
-            attachments,
-        });
-
-        return NextResponse.json({ ok: true });
-    } catch (err) {
-        console.error("Contact form error:", err);
-        return NextResponse.json({ ok: false }, { status: 500 });
+        return Response.json({ ok: true });
+    } catch (error) {
+        console.error("Contact form:", error);
+        return Response.json({ ok: false }, { status: 500 });
     }
 }
