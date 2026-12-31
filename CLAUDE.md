@@ -6,6 +6,7 @@ Translation company, health + education, EN↔ES (US + LATAM). This repo = insti
 - Vercel: push to `main` = production, region gru1. A request takes up to 4.5 MB there → files capped at 4 MB (`lib/contact.ts`, panel photos).
 - Server components by default; the browser only gets the texts listed in `app/[locale]/layout.tsx`: a new client component that uses another group → add it there.
 - Checks: `~/.claude/bin/check` (typecheck + lint; `check build` too). `next.config.ts` needs `SUPABASE_URL` → no `.env.local`, no build (`vercel env pull .env.local`).
+- Pages: `npx playwright test` after a build; `SITE=https://…` runs it on a deployed site. Contact form is intercepted there: never a real send. CI has no database (`e2e/news-stub.mjs`).
 
 ## News = Supabase (Strapi is gone)
 - Site reads the view `public.news` with the publishable key (`lib/news.ts`, cache tag `news`, 1 h). The panel calls `updateTag` → changes show at once.
