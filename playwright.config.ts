@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// SITE = a deployed site (preview or production); without it, the local build.
+// SITE = a deployed site; without it, the local build.
 const site = process.env.SITE;
 
 export default defineConfig({
@@ -11,9 +11,6 @@ export default defineConfig({
     reporter: "list",
     use: {
         baseURL: site ?? "http://localhost:4173",
-        extraHTTPHeaders: process.env.VERCEL_BYPASS
-            ? { "x-vercel-protection-bypass": process.env.VERCEL_BYPASS }
-            : undefined,
     },
     projects: [
         { name: "desktop", use: devices["Desktop Chrome"] },
